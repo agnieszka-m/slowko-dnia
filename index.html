@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Słówko dnia</title>
+<meta name="theme-color" content="#f3f2f6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  body { display: flex; align-items: center; justify-content: center; }
+  main { width: 100%; max-width: 780px; padding: var(--s5) var(--s4); text-align: center; }
+  .mascot { width: 130px; height: 160px; margin: 0 auto var(--s2); }
+  h1 { font-size: clamp(30px, 8vw, 46px); line-height: 1.15; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 18px; margin-top: var(--s2); }
+  .tiles { display: grid; gap: var(--s5); grid-template-columns: 1fr; margin: var(--s6) 0; }
+  @media (min-width: 600px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1);
+    min-height: 210px; padding: var(--s5); border-radius: 28px; text-decoration: none;
+    border: 2px solid var(--ink); box-shadow: 3px 4px 0 rgba(74,59,50,.18); color: var(--ink);
+    transition: transform .12s;
+  }
+  .tile:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 rgba(74,59,50,.18); }
+  .tile .pic { font-size: 78px; line-height: 1.2; }
+  .tile .name { font-size: 30px; font-weight: 800; }
+  .tile .desc { font-size: 17px; }
+  .maluch { background: var(--mustard); }
+  .junior { background: var(--blue); }
+  .help { color: var(--muted); font-size: 15px; max-width: 46ch; margin: 0 auto; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mascot"><svg class="bear" viewBox="0 0 120 150" aria-hidden="true" focusable="false" fill="none" stroke="#4a3b32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="146" rx="34" ry="3.5" fill="#4a3b32" fill-opacity=".12" stroke="none"/><circle cx="35" cy="27" r="11" fill="#b08d6a"/><circle cx="35" cy="28" r="5" fill="#d9bf9e" stroke="none"/><circle cx="85" cy="27" r="11" fill="#b08d6a"/><circle cx="85" cy="28" r="5" fill="#d9bf9e" stroke="none"/><ellipse cx="60" cy="102" rx="31" ry="33" fill="#b08d6a"/><ellipse cx="60" cy="109" rx="18" ry="20" fill="#d9bf9e" stroke="none"/><ellipse cx="29" cy="100" rx="9" ry="17" fill="#b08d6a" transform="rotate(14 29 100)"/><ellipse cx="91" cy="100" rx="9" ry="17" fill="#b08d6a" transform="rotate(-14 91 100)"/><path d="M38 128 Q37 142 33 144 H52 Q54 138 53 128Z M67 128 Q66 138 68 144 H87 Q83 142 82 128Z" fill="#6b4f3c"/><ellipse cx="60" cy="50" rx="35" ry="30" fill="#b08d6a"/><g stroke="#6b4f3c" stroke-width="1.5"><path d="M30 40l4 3M28 50l5 1M34 62l4-2M90 40l-4 3M92 50l-5 1M86 62l-4-2M50 24l1 5M60 22v5M70 24l-1 5M22 98l4 3M20 108l5 1M98 98l-4 3M100 108l-5 1M42 92l3 4M78 92l-3 4M44 120l3 2M76 120l-3 2"/></g><ellipse cx="60" cy="59" rx="13" ry="10" fill="#d9bf9e"/><ellipse cx="60" cy="55" rx="4.5" ry="3" fill="#4a3b32"/><path d="M60 58v3M55 63q5 3 10 0"/><circle cx="46" cy="45" r="3" fill="#4a3b32" stroke="none"/><circle cx="74" cy="45" r="3" fill="#4a3b32" stroke="none"/><circle cx="39" cy="56" r="4" fill="#e3b5a8" stroke="none" opacity=".7"/><circle cx="81" cy="56" r="4" fill="#e3b5a8" stroke="none" opacity=".7"/><path d="M76 84l9 24 11-4-7-23z" fill="#a9bfd0"/><path d="M29 76Q60 94 91 76L93 87Q60 106 27 87Z" fill="#a9bfd0"/><g fill="#f3f2f6" stroke="none"><circle cx="40" cy="84" r="2.4"/><circle cx="52" cy="90" r="2.4"/><circle cx="66" cy="91" r="2.4"/><circle cx="79" cy="86" r="2.4"/><circle cx="85" cy="98" r="2.2"/><circle cx="89" cy="85" r="2"/></g></svg></div>
+  <h1>Słówko dnia</h1>
+  <p class="sub">Codziennie nowe słówko. W niedzielę quiz!</p>
+  <nav class="tiles" aria-label="Wybierz aplikację">
+    <a class="tile maluch" href="maluch/index.html">
+      <span class="pic" aria-hidden="true">🧸</span>
+      <span class="name">Maluch (6+)</span>
+      <span class="desc">Obrazki i słuchanie</span>
+    </a>
+    <a class="tile junior" href="junior/index.html">
+      <span class="pic" aria-hidden="true">🚀</span>
+      <span class="name">Junior (10+)</span>
+      <span class="desc">Zdania, pisanie i quizy</span>
+    </a>
+  </nav>
+  <p class="help">Instalacja: na Androidzie w Chrome wybierz ⋮ → „Dodaj do ekranu głównego”. Na Macu w Safari: Plik → „Dodaj do Docka”.</p>
+</main>
+<script src="shared/core.js"></script>
+<script>
+  // przekazuje ?date=… dalej (przydatne do testów)
+  if (location.search) document.querySelectorAll(".tile").forEach(a => { a.href += location.search; });
+</script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Słówko dnia – Maluch</title>
+<meta name="theme-color" content="#f3f2f6">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  :root { --maxw: 860px; }
+  button { font-weight: 800; }
+  .mascot { width: 100px; height: 124px; margin: 0 auto var(--s2); }
+  .hbear { display: none; }
+  .hbtn { min-width: 56px; min-height: 56px; border-radius: 22px; font-size: 24px; }
+  .hbtn:active { transform: translate(3px, 4px); box-shadow: none; }
+  .top .date { font-size: 17px; line-height: 1.25; }
+  .daynav .hbtn { min-width: 72px; }
+  #today { font-size: 20px; }
+  @media (min-width: 720px) {
+    .top { grid-template-columns: auto auto 1fr auto auto; grid-template-areas: "bear home date nav gear"; }
+    .hbear { display: block; grid-area: bear; width: 48px; height: 58px; }
+  }
+
+  /* kolory języków */
+  [data-code] { --c: #8a9a7c; --tint: #e9eee2; }
+  [data-code="de"] { --c: #c9694f; --tint: #f6e3da; }
+  [data-code="en"] { --c: #7f9bb2; --tint: #e1eaf1; }
+
+  /* przyciski */
+  .say {
+    width: 84px; height: 84px; flex: none; padding: 0; border: 2px solid var(--ink); border-radius: 26px;
+    font-size: 40px; line-height: 1; background: var(--mustard); box-shadow: var(--shadow);
+  }
+  .say.slow { background: var(--sage); }
+  .say.pl { background: var(--pink); }
+  .say:active, .primary:active, .secondary:active { transform: translate(3px, 4px); box-shadow: none; }
+  .primary, .secondary {
+    display: block; width: 100%; max-width: 420px; min-height: 80px; margin: var(--s4) auto 0; padding: var(--s3) var(--s5);
+    border: 2px solid var(--ink); border-radius: 28px; font-size: 28px; box-shadow: var(--shadow);
+  }
+  .primary { background: var(--cocoa); color: #f4ecdf; }
+  .secondary { background: var(--beige); color: var(--ink); font-size: 23px; }
+
+  /* kroki */
+  .steps { display: flex; justify-content: center; gap: var(--s3); margin-bottom: var(--s4); }
+  .step {
+    position: relative; width: 60px; height: 60px; padding: 0; border: 2px solid var(--ink); border-radius: 50%;
+    background: var(--cream); font-size: 28px; box-shadow: var(--shadow);
+  }
+  .step[aria-current="step"] { background: var(--mustard); transform: scale(1.08); }
+  .step.trophy { margin-left: var(--s3); background: var(--beige); }
+  .step .check {
+    position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--sage); color: var(--ink); border: 2px solid var(--ink); font-size: 14px; line-height: 20px; font-weight: 900;
+  }
+
+  /* karta słówka */
+  .mcard {
+    background: var(--surface); border-radius: 28px; border: 2px solid var(--ink); padding: var(--s4);
+    box-shadow: var(--shadow); text-align: center;
+    display: grid; gap: var(--s4);
+  }
+  .mcard > div { display: flex; flex-direction: column; align-items: center; gap: var(--s3); justify-content: center; }
+  .langname { font-size: 17px; color: var(--muted); font-weight: 800; }
+  .pic {
+    width: 170px; height: 170px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--tint);
+    font-size: 108px; line-height: 1; box-shadow: var(--shadow);
+  }
+  .pic .illus { width: .85em; height: .85em; }
+  .pic:active { transform: scale(.94); }
+  .mword { font-size: clamp(34px, 10vw, 48px); font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+  .row { display: flex; gap: var(--s5); justify-content: center; align-items: center; }
+  .line {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%;
+    background: var(--tint); border: 2px solid rgba(74,59,50,.35); border-radius: 24px; padding: var(--s3) var(--s3) var(--s4) var(--s4); text-align: left;
+  }
+  .mpl { font-size: 30px; font-weight: 900; }
+  .mex { font-size: 24px; font-weight: 800; line-height: 1.3; }
+  .mex small { display: block; font-size: 17px; font-weight: 600; color: var(--muted); margin-top: var(--s1); }
+  mark { background: var(--mustard); color: inherit; border-radius: 8px; padding: 0 4px; }
+  .prompt { font-size: 22px; font-weight: 900; color: var(--cocoa); }
+  @media (min-width: 720px) {
+    .mcard { grid-template-columns: 1fr 1.25fr; align-items: center; padding: var(--s5); gap: var(--s5); }
+  }
+
+  /* telefon: przyciski obok obrazka, żeby wszystko było pod ręką */
+  @media (max-width: 719px) {
+    .top { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-bottom: var(--s3); }
+    .top .date { order: -1; width: 100%; font-size: 16px; }
+    .daynav { display: contents; }
+    .top .hbtn { min-width: 56px; padding: 0 var(--s2); }
+    .top .home { order: 0; }
+    .daynav .hbtn { order: 1; }
+    .top .gear { order: 2; }
+    .steps { margin-bottom: var(--s3); }
+    .step { width: 54px; height: 54px; }
+    .mcard { padding: var(--s3); gap: var(--s2); }
+    .mcard > div { gap: var(--s2); }
+    .mcard > .front { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: var(--s5); }
+    .front .langname { display: none; }
+    .front .mword { grid-column: 1 / -1; grid-row: 2; text-align: center; }
+    .front .row { flex-direction: column; gap: var(--s3); padding-bottom: 6px; }
+    .pic { width: 164px; height: 164px; }
+    .line { padding: var(--s2) var(--s3) var(--s3) var(--s4); }
+    .mex { font-size: 22px; }
+    #go { margin-top: var(--s4); min-height: 72px; }
+  }
+
+  /* pytania z obrazkami */
+  .panel { text-align: center; }
+  .title { font-size: 32px; font-weight: 900; margin-bottom: var(--s3); line-height: 1.2; }
+  .instr { display: flex; align-items: center; justify-content: center; gap: var(--s4); margin-bottom: var(--s5); }
+  .instr p { font-size: 22px; font-weight: 800; max-width: 15em; text-align: left; }
+  .listen .say { width: 108px; height: 108px; border-radius: 30px; font-size: 52px; }
+  .listen .say.slow { width: 84px; height: 84px; border-radius: 26px; font-size: 40px; }
+  .fallback { font-size: 28px; font-weight: 900; margin-top: var(--s3); }
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin: var(--s6) auto var(--s4); max-width: 620px; }
+  .opt {
+    aspect-ratio: 1; min-width: 0; min-height: 96px; padding: 0; border: 2px solid var(--ink); border-radius: 26px; background: var(--surface);
+    font-size: clamp(54px, 17vw, 116px); line-height: 1; box-shadow: var(--shadow);
+  }
+  .opt:active:not(:disabled) { transform: translate(3px, 4px); box-shadow: none; }
+  .opt:disabled { color: inherit; }
+  .opt.right { border-color: #4f6a45; background: #dfe8d6; box-shadow: 0 0 0 4px #a8b89a; animation: pop .5s ease-out 1; }
+  .opt.dim { opacity: .4; }
+  .opt.gone { visibility: hidden; }
+  .after { min-height: 150px; }
+  .praise { font-size: 28px; font-weight: 900; }
+  .dots { display: flex; justify-content: center; gap: var(--s2); margin-bottom: var(--s4); }
+  .dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--cream); border: 2px solid var(--ink); }
+  .dots i.on { background: var(--cocoa); }
+
+  /* niedziela, koniec, naklejki */
+  .box { background: var(--surface); border: 2px solid var(--ink); border-radius: 28px; padding: var(--s5) var(--s4); box-shadow: var(--shadow); text-align: center; }
+  .flagtiles, .langtiles { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s5); margin: var(--s5) 0; }
+  .flagtile, .langtile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1);
+    width: min(100%, 220px); min-height: 170px; border: 2px solid var(--ink); border-radius: 28px; background: var(--tint);
+    box-shadow: var(--shadow); font-size: 24px;
+  }
+  .flag { font-size: 74px; line-height: 1.15; }
+  .langtile[aria-pressed="false"] { border-color: rgba(74,59,50,.45); border-style: dashed; background: var(--bg); color: var(--muted); box-shadow: none; }
+  .langtile[aria-pressed="false"] .flag { filter: grayscale(1); opacity: .55; }
+  .tick, .badge {
+    position: absolute; top: -14px; right: -14px; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--sage); color: var(--ink); border: 2px solid var(--ink); font-size: 24px; line-height: 40px; font-weight: 900;
+  }
+  .tick:empty { display: none; }
+  .settings { text-align: center; }
+  .settings h1 { font-size: 28px; line-height: 1.3; }
+  .settings h1 .say { vertical-align: middle; margin-left: var(--s2); }
+  .hint { font-size: 18px; color: var(--muted); }
+  .hero { font-size: 110px; line-height: 1.2; animation: pop .7s ease-out 1; }
+  .hero .mascot { width: 120px; height: 148px; margin: 0 auto var(--s2); }
+  .stars { font-size: 54px; letter-spacing: 8px; animation: pop .7s ease-out 1; }
+  .newsticker { display: inline-block; font-size: 90px; line-height: 1.2; background: #f4ecdf; border: 2px solid var(--ink); border-radius: 50%; width: 140px; height: 140px; padding-top: 14px; margin-top: var(--s2); animation: pop .8s .2s ease-out 1 backwards; }
+  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--s3); margin-top: var(--s5); }
+  .slot { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--cream); border: 2px solid rgba(74,59,50,.5); font-size: 44px; }
+  .slot.empty { background: transparent; border: 2px dashed rgba(74,59,50,.4); }
+  .albumbtn { margin-top: var(--s5); }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    width: max-content; max-width: calc(100% - 32px); background: var(--ink); color: #f4ecdf; border-radius: 28px;
+    padding: var(--s3) var(--s5); font-size: 22px; font-weight: 800; z-index: 50; pointer-events: none;
+  }
+  .toast span { font-size: 36px; vertical-align: middle; margin-left: var(--s2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="hbear" aria-hidden="true"></div>
+    <a class="hbtn home" href="../index.html" aria-label="Strona startowa">🏠</a>
+    <div class="date" id="date"></div>
+    <button type="button" class="hbtn gear" id="settings" aria-label="Wybór języków">⚙️</button>
+    <nav class="daynav" aria-label="Wybór dnia">
+      <button type="button" class="hbtn" id="prev" aria-label="Poprzedni dzień">←</button>
+      <button type="button" class="hbtn" id="today">Dziś</button>
+      <button type="button" class="hbtn" id="next" aria-label="Następny dzień">→</button>
+    </nav>
+  </header>
+  <main id="view"></main>
+</div>
+
+<script src="../shared/core.js"></script>
+<script src="../shared/illus.js"></script>
+<script src="words-de.js"></script>
+<script src="words-en.js"></script>
+<script>
+"use strict";
+const APP = "maluch";
+function pic(e){ return typeof illus==="function" ? illus(e) : e; }
+const BEAR = `<svg class="bear" viewBox="0 0 120 150" aria-hidden="true" focusable="false" fill="none" stroke="#4a3b32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="146" rx="34" ry="3.5" fill="#4a3b32" fill-opacity=".12" stroke="none"/><circle cx="35" cy="27" r="11" fill="#b08d6a"/><circle cx="35" cy="28" r="5" fill="#d9bf9e" stroke="none"/><circle cx="85" cy="27" r="11" fill="#b08d6a"/><circle cx="85" cy="28" r="5" fill="#d9bf9e" stroke="none"/><ellipse cx="60" cy="102" rx="31" ry="33" fill="#b08d6a"/><ellipse cx="60" cy="109" rx="18" ry="20" fill="#d9bf9e" stroke="none"/><ellipse cx="29" cy="100" rx="9" ry="17" fill="#b08d6a" transform="rotate(14 29 100)"/><ellipse cx="91" cy="100" rx="9" ry="17" fill="#b08d6a" transform="rotate(-14 91 100)"/><path d="M38 128 Q37 142 33 144 H52 Q54 138 53 128Z M67 128 Q66 138 68 144 H87 Q83 142 82 128Z" fill="#6b4f3c"/><ellipse cx="60" cy="50" rx="35" ry="30" fill="#b08d6a"/><g stroke="#6b4f3c" stroke-width="1.5"><path d="M30 40l4 3M28 50l5 1M34 62l4-2M90 40l-4 3M92 50l-5 1M86 62l-4-2M50 24l1 5M60 22v5M70 24l-1 5M22 98l4 3M20 108l5 1M98 98l-4 3M100 108l-5 1M42 92l3 4M78 92l-3 4M44 120l3 2M76 120l-3 2"/></g><ellipse cx="60" cy="59" rx="13" ry="10" fill="#d9bf9e"/><ellipse cx="60" cy="55" rx="4.5" ry="3" fill="#4a3b32"/><path d="M60 58v3M55 63q5 3 10 0"/><circle cx="46" cy="45" r="3" fill="#4a3b32" stroke="none"/><circle cx="74" cy="45" r="3" fill="#4a3b32" stroke="none"/><circle cx="39" cy="56" r="4" fill="#e3b5a8" stroke="none" opacity=".7"/><circle cx="81" cy="56" r="4" fill="#e3b5a8" stroke="none" opacity=".7"/><path d="M76 84l9 24 11-4-7-23z" fill="#a9bfd0"/><path d="M29 76Q60 94 91 76L93 87Q60 106 27 87Z" fill="#a9bfd0"/><g fill="#f3f2f6" stroke="none"><circle cx="40" cy="84" r="2.4"/><circle cx="52" cy="90" r="2.4"/><circle cx="66" cy="91" r="2.4"/><circle cx="79" cy="86" r="2.4"/><circle cx="85" cy="98" r="2.2"/><circle cx="89" cy="85" r="2"/></g></svg>`;
+const mascot = cls => `<div class="${cls || "mascot"}" aria-hidden="true">${BEAR}</div>`;
+document.querySelector(".hbear").innerHTML = BEAR;
+const view = document.getElementById("view");
+const STICKERS = ["🦄","🦊","🐼","🐨","🐯","🐙","🦋","🐢","🐧","🦉","🐝","🐬","🦖","🦕","🐳","🦒","🦓","🦔","🐞","🦜",
+  "🚀","🌈","🌟","🎠","🎡","🎨","🎪","🪁","🚂","🚁","⛵","🏰","🌻","🍄","🌵","🍭","🧁","🍩","🍉","🍒",
+  "👑","💎","🔮","🎁","🏆","🥇","🎸","🥁","🛸","🌙","☀️","⛄","🐲","🦩","🦦","🦥","🐿️","🦚","🐠","🦀"];
+
+let date = startDate();
+let step = 0; // karta języka 0..n-1, potem "Pamiętasz?", potem koniec
+
+// ---------- naklejki i postęp ----------
+const stickers = () => store.get(APP + ".stickers", {});
+function awardSticker(key) {
+  const all = stickers();
+  if (all[key]) return { emoji: all[key], isNew: false };
+  const used = Object.values(all);
+  const free = STICKERS.filter(s => !used.includes(s));
+  const pool = free.length ? free : STICKERS;
+  all[key] = pool[Math.floor(Math.random() * pool.length)];
+  store.set(APP + ".stickers", all);
+  return { emoji: all[key], isNew: true };
+}
+const dayKey = () => "day:" + fmt(date);
+const dayDone = () => !!stickers()[dayKey()];
+const heard = () => store.get(APP + ".heard", {})[fmt(date)] || [];
+function markHeard(code) {
+  const all = store.get(APP + ".heard", {}), k = fmt(date);
+  all[k] = all[k] || [];
+  if (!all[k].includes(code)) all[k].push(code);
+  store.set(APP + ".heard", all);
+  const dot = view.querySelector(`.step[data-code="${code}"]`);
+  if (dot && !dot.querySelector(".check")) dot.insertAdjacentHTML("beforeend", '<span class="check">✓</span>');
+  if (!dayDone() && getLangs(APP).every(l => all[k].includes(l.code))) {
+    const s = awardSticker(dayKey());
+    updateDate();
+    toast(`Brawo! Nowa naklejka <span>${pic(s.emoji)}</span>`);
+  }
+}
+function toast(html) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div");
+  t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = html;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ---------- ramka ----------
+function updateDate() {
+  document.getElementById("date").textContent = polishDate(date) + (dayDone() ? " ✓" : "");
+}
+function setView(html) {
+  stopSpeech();
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  view.innerHTML = (hasSpeech ? "" : '<div class="nospeech">Ta przeglądarka nie umie mówić. Spróbuj w Chrome lub Safari.</div>') + html;
+  updateDate();
+  window.scrollTo(0, 0);
+}
+function home() { info(date).dow === 6 ? showSunday() : showDay(); }
+function settings() {
+  setView("");
+  renderLangSettings(view, APP, () => { step = 0; home(); });
+}
+const albumButton = () => `<button type="button" class="secondary albumbtn" id="album">🏆 Moje naklejki (${Object.keys(stickers()).length})</button>`;
+function bindAlbum() {
+  const b = view.querySelector("#album");
+  if (b) b.onclick = showAlbum;
+}
+
+// ---------- dzień powszedni ----------
+function showDay() {
+  const langs = getLangs(APP), { week, dow } = info(date);
+  step = Math.max(0, Math.min(step, langs.length + 1));
+  const done = heard();
+  const dots = langs.map((l, i) => `<button type="button" class="step" data-code="${l.code}" data-step="${i}" aria-label="${l.name}" ${i === step ? 'aria-current="step"' : ""}>${l.flag}${done.includes(l.code) ? '<span class="check">✓</span>' : ""}</button>`).join("")
+    + `<button type="button" class="step" data-step="${langs.length}" aria-label="Pamiętasz?" ${step === langs.length ? 'aria-current="step"' : ""}>🧠</button>`
+    + '<button type="button" class="step trophy" aria-label="Moje naklejki">🏆</button>';
+  setView(`<nav class="steps" aria-label="Zadania na dziś">${dots}</nav><div id="task"></div>`);
+  view.querySelectorAll(".step[data-step]").forEach(b => b.onclick = () => goStep(+b.dataset.step));
+  view.querySelector(".trophy").onclick = showAlbum;
+  const task = view.querySelector("#task");
+
+  if (step < langs.length) {
+    const lang = langs[step], w = wordsFor(lang, week, dow);
+    const say = encodeURIComponent(w.w);
+    task.innerHTML = `
+      <section class="mcard" data-code="${lang.code}">
+        <div class="front">
+          <p class="langname">${lang.flag} ${lang.name}</p>
+          <button type="button" class="pic" data-say="${say}" data-voice="${lang.voice}" data-heard="${lang.code}" aria-label="Posłuchaj: ${w.w}">${pic(w.emoji)}</button>
+          <div class="mword" lang="${lang.code}">${w.w}</div>
+          <div class="row" data-heard="${lang.code}">${sayBtn(w.w, lang.voice)}${sayBtn(w.w, lang.voice, { slow: true })}</div>
+        </div>
+        <div>
+          <div class="line"><span class="mpl">${w.pl}</span>${sayBtn(w.pl, "pl-PL", { cls: "pl", label: "Posłuchaj po polsku" })}</div>
+          <div class="line"><span class="mex"><span lang="${lang.code}">${hl(w.ex, w.w)}</span><small>${w.exPl}</small></span>${sayBtn(w.ex, lang.voice, { label: "Posłuchaj zdania" })}</div>
+          <p class="prompt">🗣️ Powiedz głośno!</p>
+        </div>
+      </section>
+      <button type="button" class="primary" id="go">Dalej ➜</button>`;
+    task.querySelectorAll("[data-heard]").forEach(el => el.addEventListener("click", e => {
+      if (e.target.closest("button")) markHeard(el.dataset.heard);
+    }));
+    task.querySelector("#go").onclick = () => goStep(step + 1);
+  } else if (step === langs.length) {
+    showReview(task);
+  } else {
+    showDayEnd(task);
+  }
+}
+function goStep(n) {
+  step = n;
+  showDay();
+  const langs = getLangs(APP);
+  if (n < langs.length) {
+    const { week, dow } = info(date);
+    autoSpeak([[wordsFor(langs[n], week, dow).w, langs[n].voice]]);
+  }
+}
+// po jednym pytaniu z każdego włączonego języka
+function reviewWord(lang, i) {
+  const { days, week, dow } = info(date);
+  const back = 1 + (((days * 5 + i * 3) % 6) + 6) % 6; // jedno z 6 wcześniejszych słówek, inne dla każdego języka
+  return wordAt(lang, week * 6 + dow - back);
+}
+function showReview(task, i = 0) {
+  const langs = getLangs(APP), lang = langs[i], target = reviewWord(lang, i);
+  const count = langs.length > 1 ? ` ${i + 1}/${langs.length}` : "";
+  task.innerHTML = `<h1 class="title">Pamiętasz? ${lang.flag}${count}</h1><div id="q"></div>`;
+  choice(task.querySelector("#q"), {
+    lang, target, mode: "word", instruction: "Posłuchaj i wybierz obrazek.",
+    nextLabel: "Dalej ➜", onNext: () => {
+      if (i + 1 >= langs.length) return goStep(step + 1);
+      showReview(task, i + 1);
+      autoSpeak([[reviewWord(langs[i + 1], i + 1).w, langs[i + 1].voice]]);
+    }
+  });
+}
+function showDayEnd(task) {
+  const langs = getLangs(APP), missing = langs.findIndex(l => !heard().includes(l.code));
+  const sticker = stickers()[dayKey()];
+  task.innerHTML = `<section class="box">
+    ${sticker
+      ? `${mascot()}<h1 class="title">Brawo! Na dziś gotowe ✓</h1><div class="newsticker">${pic(sticker)}</div>`
+      : `<div class="hero">${mascot()}</div><h1 class="title">Posłuchaj słówka, a dostaniesz naklejkę!</h1>
+         <button type="button" class="primary" id="listen">Posłuchaj ➜</button>`}
+    ${albumButton()}
+  </section>`;
+  const b = task.querySelector("#listen");
+  if (b) b.onclick = () => goStep(Math.max(0, missing));
+  bindAlbum();
+}
+
+// ---------- jedno pytanie: posłuchaj i dotknij obrazek ----------
+function choice(el, { lang, target, mode, instruction, nextLabel, onNext, pool }) {
+  const text = mode === "sentence" ? target.ex : target.w;
+  const fits = list => list.filter(w => w.w !== target.w && w.emoji !== target.emoji
+    && !(mode === "sentence" && findForm(w.w, target.ex)));
+  const usePool = pool && fits(pool).length >= 2; // quiz niedzielny: tylko słówka z tego tygodnia
+  const others = shuffle(fits(usePool ? pool : lang.words)).slice(0, 2);
+  const options = shuffle([target].concat(others));
+  let mistakes = 0;
+  el.className = "panel";
+  el.innerHTML = `
+    <div class="instr"><p>${instruction}</p>${sayBtn(instruction, "pl-PL", { cls: "pl", label: "Posłuchaj polecenia" })}</div>
+    <div class="row listen">${sayBtn(text, lang.voice)}${sayBtn(text, lang.voice, { slow: true })}</div>
+    ${hasSpeech ? "" : `<p class="fallback">${text}</p>`}
+    <div class="options">${options.map((o, i) => `<button type="button" class="opt" data-i="${i}" aria-label="${o.pl}">${pic(o.emoji)}</button>`).join("")}</div>
+    <div class="after" aria-live="polite"></div>`;
+  el.querySelectorAll(".opt").forEach(btn => btn.onclick = () => {
+    if (options[+btn.dataset.i] !== target) {
+      mistakes++;
+      btn.disabled = true;
+      btn.classList.add("wiggle");
+      speak("Spróbuj jeszcze raz.", "pl-PL");
+      setTimeout(() => btn.classList.add("gone"), reducedMotion() ? 0 : 480);
+      return;
+    }
+    el.querySelectorAll(".opt").forEach(b => { b.disabled = true; if (b !== btn) b.classList.add("dim"); });
+    btn.classList.add("right");
+    speak(text, lang.voice);
+    el.querySelector(".after").innerHTML = `<p class="praise">⭐ Brawo! <span lang="${lang.code}">${target.w}</span> = ${target.pl}</p>
+      <button type="button" class="primary">${nextLabel}</button>`;
+    const next = el.querySelector(".after .primary");
+    next.onclick = () => onNext(mistakes === 0);
+    next.scrollIntoView({ block: "nearest" });
+  });
+  autoSpeak([[instruction, "pl-PL"], [text, lang.voice]]);
+}
+
+// ---------- niedziela ----------
+function showSunday() {
+  const { week } = info(date), langs = getLangs(APP), all = stickers();
+  const title = "Niedziela, czas na zabawę! Wybierz flagę.";
+  setView(`<section class="box">
+    <div class="hero">${mascot()}</div>
+    <div class="instr"><p>${title}</p>${sayBtn(title, "pl-PL", { cls: "pl", label: "Posłuchaj polecenia" })}</div>
+    <div class="flagtiles">${langs.map(l => `<button type="button" class="flagtile" data-code="${l.code}">
+      <span class="flag" aria-hidden="true">${l.flag}</span><span>${l.name}</span>
+      ${all[`quiz:${week}:${l.code}`] ? '<span class="badge" aria-label="zrobione">✓</span>' : ""}</button>`).join("")}</div>
+    ${albumButton()}
+  </section>`);
+  view.querySelectorAll(".flagtile").forEach(b => b.onclick = () => startQuiz(langs.find(l => l.code === b.dataset.code)));
+  bindAlbum();
+}
+function startQuiz(lang) {
+  const { week } = info(date), pool = weekWords(lang, week);
+  const words = shuffle(pool); // tylko 6 słówek z tego tygodnia
+  const modes = shuffle(words.map((_, i) => i % 2 ? "sentence" : "word"));
+  let i = 0, firstTry = 0;
+  function question() {
+    if (i >= words.length) return finish();
+    setView(`<div class="dots" role="img" aria-label="Pytanie ${i + 1} z ${words.length}">${words.map((_, n) => `<i class="${n <= i ? "on" : ""}"></i>`).join("")}</div><div id="q"></div>`);
+    choice(view.querySelector("#q"), {
+      lang, target: words[i], mode: modes[i], pool,
+      instruction: modes[i] === "word" ? "Posłuchaj i wybierz obrazek." : "Posłuchaj zdania i wybierz obrazek.",
+      nextLabel: i === words.length - 1 ? "Koniec 🎁" : "Dalej ➜",
+      onNext: ok => { if (ok) firstTry++; i++; question(); }
+    });
+  }
+  function finish() {
+    const stars = firstTry >= 5 ? 3 : firstTry >= 3 ? 2 : 1;
+    const s = awardSticker(`quiz:${week}:${lang.code}`);
+    setView(`<section class="box">
+      ${mascot()}<div class="stars" role="img" aria-label="Gwiazdki: ${stars} z 3">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <h1 class="title">Wspaniale!</h1>
+      <p class="hint">${s.isNew ? "Nowa naklejka:" : "Twoja naklejka za ten quiz:"}</p>
+      <div class="newsticker">${pic(s.emoji)}</div>
+      <button type="button" class="primary" id="back">Dalej ➜</button>
+      ${albumButton()}
+    </section>`);
+    view.querySelector("#back").onclick = showSunday;
+    bindAlbum();
+    confetti(stars / 3);
+    autoSpeak([["Wspaniale! Brawo!", "pl-PL"]]);
+  }
+  question();
+}
+
+// ---------- album ----------
+function showAlbum() {
+  const list = Object.values(stickers());
+  const slots = Math.max(12, Math.ceil((list.length + 1) / 6) * 6);
+  setView(`<section class="box">
+    <h1 class="title">Moje naklejki: ${list.length}</h1>
+    <div class="album">${Array.from({ length: slots }, (_, i) => list[i] ? `<div class="slot">${pic(list[i])}</div>` : '<div class="slot empty"></div>').join("")}</div>
+    <button type="button" class="primary" id="back">⬅ Wróć</button>
+  </section>`);
+  view.querySelector("#back").onclick = home;
+}
+
+initNav(n => { date = n ? addDays(date, n) : today(); step = 0; home(); }, settings);
+if (hasLangChoice(APP)) home(); else settings();
+</script>
+</body>
+</html>

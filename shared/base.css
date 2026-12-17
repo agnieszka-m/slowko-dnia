@@ -1,0 +1,80 @@
+/* Słówko dnia – wspólne podstawy. Kolory nadpisuje każda aplikacja. */
+:root {
+  --font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bg: #f3f2f6;
+  --cream: #f4ecdf;
+  --surface: #fbf7ef;
+  --ink: #4a3b32;
+  --muted: #6b4f3c;
+  --line: #4a3b32;
+  --beige: #d9bf9e; --brown: #b08d6a; --cocoa: #6b4f3c;
+  --blue: #a9bfd0; --sage: #a8b89a; --mustard: #e0b95c; --terra: #c9694f; --pink: #e3b5a8;
+  --shadow: 3px 4px 0 rgba(74,59,50,.18);
+  --focus: #6b4f3c;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --maxw: 960px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%236b4f3c' fill-opacity='.09'%3E%3Ccircle cx='30' cy='40' r='2'/%3E%3Ccircle cx='190' cy='70' r='1.6'/%3E%3Ccircle cx='110' cy='200' r='2.2'/%3E%3Ccircle cx='230' cy='220' r='1.5'/%3E%3Cpath d='M70 120q8-10 16 0q-8 8-16 0z'/%3E%3Cpath d='M200 150q7-9 14 0q-7 7-14 0z' fill='%23a8b89a' fill-opacity='.25'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.45;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+h1, h2, h3, p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button, a, input, textarea, summary { touch-action: manipulation; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+button:disabled { cursor: default; }
+a { color: inherit; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: var(--s3) var(--s4) var(--s6); }
+
+/* nagłówek: 🏠  data  ⚙️  /  ← Dziś → */
+.top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "home date gear" "nav nav nav";
+  gap: var(--s2) var(--s3);
+  align-items: center;
+  margin-bottom: var(--s4);
+}
+.top .home { grid-area: home; }
+.top .date { grid-area: date; text-align: center; font-weight: 700; }
+.top .gear { grid-area: gear; }
+.daynav { grid-area: nav; display: flex; justify-content: center; gap: var(--s2); }
+.hbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; min-height: 48px; padding: 0 var(--s4);
+  border: 2px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+  background: var(--cream); color: var(--ink); text-decoration: none; font-weight: 700;
+}
+@media (min-width: 720px) {
+  .top { grid-template-columns: auto 1fr auto auto; grid-template-areas: "home date nav gear"; }
+  .top .date { text-align: left; }
+}
+
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+.nospeech { background: var(--pink); color: #4a3b32; border: 2px solid var(--line); border-radius: 12px; padding: var(--s2) var(--s3); margin-bottom: var(--s3); font-size: 15px; }
+
+.wiggle { animation: wiggle .45s ease-in-out 1; }
+@keyframes wiggle { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px) rotate(-3deg); } 40% { transform: translateX(8px) rotate(3deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* maskotka i ilustracje */
+.bear { display: block; width: 100%; height: 100%; }
+.illus { display: inline-block; width: 1em; height: 1em; vertical-align: middle; }
+.illus svg { display: block; width: 100%; height: 100%; }
+
+.say .illus { width: 1.35em; height: 1.35em; }
