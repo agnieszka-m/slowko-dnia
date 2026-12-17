@@ -117,7 +117,8 @@ if (hasSpeech) {
 }
 let liveUtterances = []; // trzymamy referencje, bo niektóre przeglądarki gubią mowę
 const isAndroid = /Android/i.test(navigator.userAgent);
-let speechTimer = 0, speechWarned = false;
+let speechTimer = 0;
+const speechWarned = new Set();
 function utterance(text, lang, rate) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
@@ -134,8 +135,8 @@ function utterance(text, lang, rate) {
   return u;
 }
 function speechProblem(lang) {
-  if (speechWarned) return;
-  speechWarned = true;
+  if (speechWarned.has(lang)) return;
+  speechWarned.add(lang);
   const names = { "de-DE": "niemieckiego", "en-GB": "angielskiego", "pl-PL": "polskiego" };
   const d = document.createElement("div");
   d.setAttribute("role", "alert");
@@ -144,16 +145,34 @@ function speechProblem(lang) {
   d.querySelector("button").onclick = () => d.remove();
   document.body.appendChild(d);
 }
+// Pierwsze dotknięcie "budzi" silnik mowy (na Androidzie pierwsza wypowiedź bywa gubiona).
+let primed = false;
+function primeSpeech() {
+  if (primed || !hasSpeech) return;
+  primed = true;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* ignorujemy */ }
+}
+["pointerdown", "keydown"].forEach(t => document.addEventListener(t, primeSpeech, { capture: true, once: true }));
+function hasVoiceFor(lang) {
+  const list = voices.length ? voices : (hasSpeech ? speechSynthesis.getVoices() : []);
+  if (!list.length) return true; // nie wiemy: nie straszymy
+  return list.some(v => v.lang.replace("_", "-").toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+}
 // items: [[tekst, język, tempo], ...] – czytane po kolei
-function speakSeq(items) {
+function speakSeq(items, retry) {
   if (!hasSpeech) { speechProblem(items[0] && items[0][1]); return; }
   clearTimeout(speechTimer);
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  let started = false;
   liveUtterances = items.map(i => utterance(i[0], i[1], i[2]));
+  liveUtterances[0].onstart = () => { started = true; };
+  if (!hasVoiceFor(items[0][1])) speechProblem(items[0][1]);
   // krótka przerwa po cancel(): Chrome na Androidzie inaczej potrafi zgubić mowę
   speechTimer = setTimeout(() => {
     try { speechSynthesis.resume(); } catch (e) { /* ignorujemy */ }
     liveUtterances.forEach(u => speechSynthesis.speak(u));
+    // jeśli nic nie wystartowało, próbujemy jeszcze raz (silnik dopiero się budził)
+    if (!retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) speakSeq(items, true); }, 1500);
   }, 80);
 }
 function speak(text, lang, rate) { speakSeq([[text, lang, rate]]); }
