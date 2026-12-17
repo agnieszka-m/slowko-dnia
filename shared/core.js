@@ -116,23 +116,45 @@ if (hasSpeech) {
   else speechSynthesis.onvoiceschanged = loadVoices;
 }
 let liveUtterances = []; // trzymamy referencje, bo niektóre przeglądarki gubią mowę
+const isAndroid = /Android/i.test(navigator.userAgent);
+let speechTimer = 0, speechWarned = false;
 function utterance(text, lang, rate) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   u.rate = rate || 0.9;
   if (!voices.length) voices = speechSynthesis.getVoices();
-  const tag = v => v.lang.replace("_", "-").toLowerCase();
-  const exact = voices.filter(v => tag(v) === lang.toLowerCase());
-  const v = exact.find(v => v.localService) || exact[0] || voices.find(v => tag(v).startsWith(lang.slice(0, 2)));
-  if (v) u.voice = v;
+  // Na Androidzie wystarczy język: ręcznie wybrany głos bywa niemy.
+  if (!isAndroid) {
+    const tag = v => v.lang.replace("_", "-").toLowerCase();
+    const exact = voices.filter(v => tag(v) === lang.toLowerCase());
+    const v = exact.find(v => v.localService) || exact[0] || voices.find(v => tag(v).startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+  }
+  u.onerror = e => { if (e.error && e.error !== "interrupted" && e.error !== "canceled") speechProblem(lang); };
   return u;
+}
+function speechProblem(lang) {
+  if (speechWarned) return;
+  speechWarned = true;
+  const names = { "de-DE": "niemieckiego", "en-GB": "angielskiego", "pl-PL": "polskiego" };
+  const d = document.createElement("div");
+  d.setAttribute("role", "alert");
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:14px 16px;border-radius:14px;background:#fff7e0;color:#2c2a3a;border:2px solid #6b4f3c;font:16px/1.4 system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.2)";
+  d.innerHTML = "🔇 Telefon nie umie odczytać " + (names[lang] || "tego języka") + ". Sprawdź głośność multimediów oraz w ustawieniach telefonu: <b>Język → Zamiana tekstu na mowę</b> (zainstaluj głos). <button type='button' style='margin-top:8px;display:block;padding:8px 14px;border-radius:10px;border:2px solid #6b4f3c;background:#fff;font:inherit'>OK</button>";
+  d.querySelector("button").onclick = () => d.remove();
+  document.body.appendChild(d);
 }
 // items: [[tekst, język, tempo], ...] – czytane po kolei
 function speakSeq(items) {
-  if (!hasSpeech) return;
-  speechSynthesis.cancel();
+  if (!hasSpeech) { speechProblem(items[0] && items[0][1]); return; }
+  clearTimeout(speechTimer);
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   liveUtterances = items.map(i => utterance(i[0], i[1], i[2]));
-  liveUtterances.forEach(u => speechSynthesis.speak(u));
+  // krótka przerwa po cancel(): Chrome na Androidzie inaczej potrafi zgubić mowę
+  speechTimer = setTimeout(() => {
+    try { speechSynthesis.resume(); } catch (e) { /* ignorujemy */ }
+    liveUtterances.forEach(u => speechSynthesis.speak(u));
+  }, 80);
 }
 function speak(text, lang, rate) { speakSeq([[text, lang, rate]]); }
 // Automatyczne czytanie dopiero po pierwszym dotknięciu ekranu.
