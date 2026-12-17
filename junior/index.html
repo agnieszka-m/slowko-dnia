@@ -226,7 +226,7 @@
   .scene { position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 10; container-type: size; --u: 1cqw; }
   @supports not (width: 1cqw) { .scene { --u: .5vw; } }
   .scene .sky { position: absolute; inset: 0; }
-  .scene .el { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--s) * var(--u)); line-height: 1; white-space: nowrap; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+  .scene .el { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--s) * var(--u)); line-height: 1; white-space: nowrap; filter: drop-shadow(0 0 2px rgba(244,236,214,.4)) drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
   .scene .el.miss { display: flex; align-items: center; justify-content: center; width: calc(var(--s) * var(--u) * 1.1); height: calc(var(--s) * var(--u) * 1.1);
     border: 2px dashed rgba(255,255,255,.75); border-radius: 50%; background: rgba(0,0,0,.18); color: #fff; font-weight: 800; font-size: calc(var(--s) * var(--u) * .55); opacity: .6; filter: none; }
   .art { display: inline-block; width: 1.2em; height: 1.2em; line-height: 1; vertical-align: -.3em; }
@@ -365,8 +365,10 @@
 <script src="words-en.js"></script>
 <script src="checkerdata.js"></script>
 <script src="checker.js"></script>
-<script src="anime-art-1.js"></script>
-<script src="anime-art-2.js"></script>
+<script src="nordic-art-1.js"></script>
+<script src="nordic-art-2.js"></script>
+<script src="slavic-art.js"></script>
+<script src="manga-art.js"></script>
 <script src="rewards.js"></script>
 <script src="../shared/illus.js"></script>
 <script>

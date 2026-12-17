@@ -1,5 +1,5 @@
 // Offline: najpierw pamięć podręczna. Po każdej zmianie plików podbij numer wersji.
-const CACHE = "slowko-v11";
+const CACHE = "slowko-v12";
 const FILES = [
   "./",
   "index.html",
@@ -19,8 +19,10 @@ const FILES = [
   "junior/words-en.js",
   "junior/checkerdata.js",
   "junior/checker.js",
-  "junior/anime-art-1.js",
-  "junior/anime-art-2.js",
+  "junior/nordic-art-1.js",
+  "junior/nordic-art-2.js",
+  "junior/slavic-art.js",
+  "junior/manga-art.js",
   "junior/rewards.js"
 ];
 
