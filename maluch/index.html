@@ -318,12 +318,18 @@ function reviewWord(lang, i) {
   const back = 1 + (((days * 5 + i * 3) % 6) + 6) % 6; // jedno z 6 wcześniejszych słówek, inne dla każdego języka
   return wordAt(lang, week * 6 + dow - back);
 }
+// wszystkie 6 wcześniejszych słówek (ostatni tydzień) – wśród nich jest pytanie
+function reviewPool(lang) {
+  const { week, dow } = info(date);
+  return [1, 2, 3, 4, 5, 6].map(back => wordAt(lang, week * 6 + dow - back));
+}
 function showReview(task, i = 0) {
   const langs = getLangs(APP), lang = langs[i], target = reviewWord(lang, i);
   const count = langs.length > 1 ? ` ${i + 1}/${langs.length}` : "";
   task.innerHTML = `<h1 class="title">Pamiętasz? ${lang.flag}${count}</h1><div id="q"></div>`;
   choice(task.querySelector("#q"), {
     lang, target, mode: "word", instruction: "Posłuchaj i wybierz obrazek.",
+    pool: reviewPool(lang), count: 6,
     nextLabel: "Dalej ➜", onNext: () => {
       if (i + 1 >= langs.length) return goStep(step + 1);
       showReview(task, i + 1);
@@ -347,12 +353,12 @@ function showDayEnd(task) {
 }
 
 // ---------- jedno pytanie: posłuchaj i dotknij obrazek ----------
-function choice(el, { lang, target, mode, instruction, nextLabel, onNext, pool }) {
+function choice(el, { lang, target, mode, instruction, nextLabel, onNext, pool, count = 3 }) {
   const text = mode === "sentence" ? target.ex : target.w;
   const fits = list => list.filter(w => w.w !== target.w && w.emoji !== target.emoji
     && !(mode === "sentence" && findForm(w.w, target.ex)));
-  const usePool = pool && fits(pool).length >= 2; // quiz niedzielny: tylko słówka z tego tygodnia
-  const others = shuffle(fits(usePool ? pool : lang.words)).slice(0, 2);
+  const usePool = pool && fits(pool).length >= 2; // tylko słówka z tygodnia (quiz niedzielny, powtórka)
+  const others = shuffle(fits(usePool ? pool : lang.words)).slice(0, count - 1);
   const options = shuffle([target].concat(others));
   let mistakes = 0;
   el.className = "panel";

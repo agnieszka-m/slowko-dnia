@@ -1,5 +1,5 @@
 // Offline: najpierw pamięć podręczna. Po każdej zmianie plików podbij numer wersji.
-const CACHE = "slowko-v14";
+const CACHE = "slowko-v15";
 const FILES = [
   "./",
   "index.html",
