@@ -208,33 +208,49 @@ const Rewards = (function () {
     return h;
   }
   function closeReward() { clearTimeout(hideTimer); const h = document.getElementById("reward"); if (h) h.innerHTML = ""; }
-  function celebrate(res, onChange) {
-    const h = host(), s = sceneOf(res.week), emoji = art(s.els[res.idx][0]);
+  // res: wynik Rewards.award (albo null, gdy nowy jest tylko element stroju); av: wynik Avatar.award (opcjonalnie)
+  function celebrate(res, onChange, av) {
+    const h = host();
     clearTimeout(hideTimer);
-    const line = `🎁 Nowy element tła: ${emoji} (${res.count}/${TOTAL})`;
-    if (res.complete) {
-      h.innerHTML = `<div class="rw big"><span class="rwe" aria-hidden="true">${emoji}</span>
-        <div class="rwbody"><p class="rwt">🎉 Masz cały nowy świat tła!</p><p class="rwsub">${line}. Tło „${esc(label(res.week))}” jest kompletne.</p>
-        <div class="rwbtns"><button type="button" class="primary rwset">Ustaw jako tło</button><button type="button" class="btn rwclose">Zamknij</button></div></div></div>`;
-      const set = h.querySelector(".rwset");
-      set.onclick = () => {
-        setBackground(String(res.week));
-        h.querySelector(".rwt").textContent = "✓ Tło ustawione!";
-        set.disabled = true;
-        set.textContent = "✓ Ustawione";
-        if (onChange) onChange();
-      };
-      h.querySelector(".rwclose").onclick = closeReward;
-      confetti(1);
-      set.focus({ preventScroll: true });
-    } else {
-      h.innerHTML = `<div class="rw"><span class="rwe" aria-hidden="true">${emoji}</span>
-        <div class="rwbody"><p class="rwt">${line}</p><p class="rwsub">${res.count === TOTAL - 1 ? "Został ostatni element!" : "Zbierasz tło tygodnia: " + esc(label(res.week)) + "."}</p></div>
-        <button type="button" class="rwclose x" aria-label="Zamknij">✕</button></div>`;
-      h.querySelector(".rwclose").onclick = closeReward;
-      confetti(.25);
-      hideTimer = setTimeout(closeReward, 9000);
-    }
+    const bg = !!res && res.status === "new", gain = !!(av && av.gained && av.piece);
+    if (!bg && !gain) return;
+    const bgDone = bg && res.complete, outfitDone = gain && av.complete, big = bgDone || outfitDone;
+    const emoji = bg ? art(sceneOf(res.week).els[res.idx][0]) : "\uD83D\uDC57";
+    const lines = [];
+    if (bg) lines.push(`\uD83C\uDF81 Nowy element tła: ${emoji} (${res.count}/${TOTAL})`);
+    if (gain) lines.push(av.bonus ? "\u2B50 Złota gwiazdka dla twojego ludzika!" : `\uD83D\uDC57 Nowy element stroju: ${esc(av.piece.name)} (${av.count}/6)`);
+    const title = bgDone ? "\uD83C\uDF89 Masz cały nowy świat tła!" : outfitDone ? "\uD83C\uDF89 Masz cały strój!" : lines[0];
+    const subs = big ? lines.slice(0) : lines.slice(1);
+    if (bgDone) subs.push(`Tło „${esc(label(res.week))}” jest kompletne.`);
+    else if (bg && !big) subs.push(res.count === TOTAL - 1 ? "Został ostatni element!" : "Zbierasz tło tygodnia: " + esc(label(res.week)) + ".");
+    const card = gain ? Avatar.cardHTML(av.app || "junior", av) : "";
+    const btns = [];
+    if (bgDone) btns.push('<button type="button" class="primary rwset">Ustaw jako tło</button>');
+    if (gain && !av.bonus) btns.push(outfitDone ? '<button type="button" class="btn rwwearall">Załóż cały strój</button>' : '<button type="button" class="btn rwwear">Załóż</button>');
+    if (big) btns.push('<button type="button" class="btn rwclose">Zamknij</button>');
+    h.innerHTML = `<div class="rw${big ? " big" : ""}"><span class="rwe" aria-hidden="true">${emoji}</span>
+      <div class="rwbody"><p class="rwt">${title}</p>${subs.map(t => `<p class="rwsub">${t}</p>`).join("")}${card}
+      ${btns.length ? `<div class="rwbtns">${btns.join("")}</div>` : ""}</div>
+      ${big ? "" : '<button type="button" class="rwclose x" aria-label="Zamknij">\u2715</button>'}</div>`;
+    if (gain) Avatar.fit(h);
+    h.querySelectorAll(".rwclose").forEach(b => { b.onclick = closeReward; });
+    const set = h.querySelector(".rwset");
+    if (set) set.onclick = () => {
+      setBackground(String(res.week));
+      h.querySelector(".rwt").textContent = "\u2713 Tło ustawione!";
+      set.disabled = true;
+      set.textContent = "\u2713 Ustawione";
+      if (onChange) onChange();
+    };
+    const refresh = () => { const f = h.querySelector(".av-card-fig"); if (f) f.innerHTML = Avatar.preview(av.app || "junior", av); };
+    const wear = h.querySelector(".rwwear");
+    if (wear) wear.onclick = () => { Avatar.wear(av.app || "junior", av.week, av.idx, true); wear.disabled = true; wear.textContent = "\u2713 Założone"; refresh(); };
+    const wearAll = h.querySelector(".rwwearall");
+    if (wearAll) wearAll.onclick = () => { Avatar.wearSet(av.app || "junior", av.week); wearAll.disabled = true; wearAll.textContent = "\u2713 Strój założony"; refresh(); };
+    confetti(big ? 1 : .25);
+    if (set) set.focus({ preventScroll: true });
+    else if (big) h.querySelector(".rwclose").focus({ preventScroll: true });
+    else hideTimer = setTimeout(closeReward, gain ? 12000 : 9000);
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeReward(); });
 

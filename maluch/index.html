@@ -9,11 +9,12 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/avatar.css">
 <style>
   :root { --maxw: 860px; }
   button { font-weight: 800; }
   .mascot { width: 100px; height: 124px; margin: 0 auto var(--s2); }
-  .hbear { display: none; }
+  .hbear { display: none; padding: 0; border: 0; background: none; }
   .hbtn { min-width: 56px; min-height: 56px; border-radius: 22px; font-size: 24px; }
   .hbtn:active { transform: translate(3px, 4px); box-shadow: none; }
   .top .date { font-size: 17px; line-height: 1.25; }
@@ -21,7 +22,7 @@
   #today { font-size: 20px; }
   @media (min-width: 720px) {
     .top { grid-template-columns: auto auto 1fr auto auto; grid-template-areas: "bear home date nav gear"; }
-    .hbear { display: block; grid-area: bear; width: 48px; height: 58px; }
+    .hbear { display: block; grid-area: bear; width: 54px; height: 70px; }
   }
 
   /* kolory języków */
@@ -156,10 +157,13 @@
   .hero { font-size: 110px; line-height: 1.2; animation: pop .7s ease-out 1; }
   .hero .mascot { width: 120px; height: 148px; margin: 0 auto var(--s2); }
   .stars { font-size: 54px; letter-spacing: 8px; animation: pop .7s ease-out 1; }
-  .newsticker { display: inline-block; font-size: 90px; line-height: 1.2; background: #f4ecdf; border: 2px solid var(--ink); border-radius: 50%; width: 140px; height: 140px; padding-top: 14px; margin-top: var(--s2); animation: pop .8s .2s ease-out 1 backwards; }
-  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--s3); margin-top: var(--s5); }
-  .slot { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--cream); border: 2px solid rgba(74,59,50,.5); font-size: 44px; }
-  .slot.empty { background: transparent; border: 2px dashed rgba(74,59,50,.4); }
+  .newpiece { display: flex; align-items: center; justify-content: center; gap: var(--s3); margin-top: var(--s3); padding: var(--s3) var(--s4); border: 2px solid var(--ink); border-radius: 28px; background: var(--cream); animation: pop .8s .2s ease-out 1 backwards; }
+  .newpiece .av-th { width: 96px; height: 96px; }
+  .newpiece b { font-size: 26px; font-weight: 900; }
+  .mascot.big { width: 190px; height: 247px; }
+  .abtn-av svg { overflow: hidden; }
+  .abtn-av { display: inline-block; width: 56px; height: 56px; vertical-align: middle; margin-right: var(--s2); border-radius: 50%; overflow: hidden; background: var(--cream); border: 2px solid var(--ink); }
+  .step.trophy .abtn-av { width: 100%; height: 100%; margin: 0; border: 0; display: block; }
   .albumbtn { margin-top: var(--s5); }
   .toast {
     position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -167,12 +171,13 @@
     padding: var(--s3) var(--s5); font-size: 22px; font-weight: 800; z-index: 50; pointer-events: none;
   }
   .toast span { font-size: 36px; vertical-align: middle; margin-left: var(--s2); }
+  .toast .av-th { display: inline-block; width: 48px; height: 48px; background: var(--cream); border-radius: 50%; padding: 4px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="hbear" aria-hidden="true"></div>
+    <button type="button" class="hbear" id="hbear" aria-label="Moja wydra"></button>
     <a class="hbtn home" href="../index.html" aria-label="Strona startowa">🏠</a>
     <div class="date" id="date"></div>
     <button type="button" class="hbtn gear" id="settings" aria-label="Wybór języków">⚙️</button>
@@ -187,37 +192,34 @@
 
 <script src="../shared/core.js"></script>
 <script src="../shared/illus.js"></script>
+<script src="../shared/avatar.js"></script>
+<script src="outfits-1.js"></script>
+<script src="outfits-2.js"></script>
+<script src="outfits-3.js"></script>
 <script src="words-de.js"></script>
 <script src="words-en.js"></script>
 <script>
 "use strict";
 const APP = "maluch";
 function pic(e){ return typeof illus==="function" ? illus(e) : e; }
-const BEAR = `<svg class="bear" viewBox="0 0 120 150" aria-hidden="true" focusable="false" fill="none" stroke="#4a3b32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="146" rx="34" ry="3.5" fill="#4a3b32" fill-opacity=".12" stroke="none"/><circle cx="35" cy="27" r="11" fill="#b08d6a"/><circle cx="35" cy="28" r="5" fill="#d9bf9e" stroke="none"/><circle cx="85" cy="27" r="11" fill="#b08d6a"/><circle cx="85" cy="28" r="5" fill="#d9bf9e" stroke="none"/><ellipse cx="60" cy="102" rx="31" ry="33" fill="#b08d6a"/><ellipse cx="60" cy="109" rx="18" ry="20" fill="#d9bf9e" stroke="none"/><ellipse cx="29" cy="100" rx="9" ry="17" fill="#b08d6a" transform="rotate(14 29 100)"/><ellipse cx="91" cy="100" rx="9" ry="17" fill="#b08d6a" transform="rotate(-14 91 100)"/><path d="M38 128 Q37 142 33 144 H52 Q54 138 53 128Z M67 128 Q66 138 68 144 H87 Q83 142 82 128Z" fill="#6b4f3c"/><ellipse cx="60" cy="50" rx="35" ry="30" fill="#b08d6a"/><g stroke="#6b4f3c" stroke-width="1.5"><path d="M30 40l4 3M28 50l5 1M34 62l4-2M90 40l-4 3M92 50l-5 1M86 62l-4-2M50 24l1 5M60 22v5M70 24l-1 5M22 98l4 3M20 108l5 1M98 98l-4 3M100 108l-5 1M42 92l3 4M78 92l-3 4M44 120l3 2M76 120l-3 2"/></g><ellipse cx="60" cy="59" rx="13" ry="10" fill="#d9bf9e"/><ellipse cx="60" cy="55" rx="4.5" ry="3" fill="#4a3b32"/><path d="M60 58v3M55 63q5 3 10 0"/><circle cx="46" cy="45" r="3" fill="#4a3b32" stroke="none"/><circle cx="74" cy="45" r="3" fill="#4a3b32" stroke="none"/><circle cx="39" cy="56" r="4" fill="#e3b5a8" stroke="none" opacity=".7"/><circle cx="81" cy="56" r="4" fill="#e3b5a8" stroke="none" opacity=".7"/><path d="M76 84l9 24 11-4-7-23z" fill="#a9bfd0"/><path d="M29 76Q60 94 91 76L93 87Q60 106 27 87Z" fill="#a9bfd0"/><g fill="#f3f2f6" stroke="none"><circle cx="40" cy="84" r="2.4"/><circle cx="52" cy="90" r="2.4"/><circle cx="66" cy="91" r="2.4"/><circle cx="79" cy="86" r="2.4"/><circle cx="85" cy="98" r="2.2"/><circle cx="89" cy="85" r="2"/></g></svg>`;
-const mascot = cls => `<div class="${cls || "mascot"}" aria-hidden="true">${BEAR}</div>`;
-document.querySelector(".hbear").innerHTML = BEAR;
+const avatarSmall = () => Avatar.avatarNow(APP, { decor: true });
+const avatarHead = () => Avatar.avatarNow(APP, { decor: true, star: false, view: "40 30 120 120" });
+const mascot = cls => `<div class="${cls || "mascot"}">${Avatar.avatarNow(APP)}</div>`;
 const view = document.getElementById("view");
-const STICKERS = ["🦄","🦊","🐼","🐨","🐯","🐙","🦋","🐢","🐧","🦉","🐝","🐬","🦖","🦕","🐳","🦒","🦓","🦔","🐞","🦜",
-  "🚀","🌈","🌟","🎠","🎡","🎨","🎪","🪁","🚂","🚁","⛵","🏰","🌻","🍄","🌵","🍭","🧁","🍩","🍉","🍒",
-  "👑","💎","🔮","🎁","🏆","🥇","🎸","🥁","🛸","🌙","☀️","⛄","🐲","🦩","🦦","🦥","🐿️","🦚","🐠","🦀"];
-
 let date = startDate();
 let step = 0; // karta języka 0..n-1, potem "Pamiętasz?", potem koniec
 
 // ---------- naklejki i postęp ----------
-const stickers = () => store.get(APP + ".stickers", {});
-function awardSticker(key) {
-  const all = stickers();
-  if (all[key]) return { emoji: all[key], isNew: false };
-  const used = Object.values(all);
-  const free = STICKERS.filter(s => !used.includes(s));
-  const pool = free.length ? free : STICKERS;
-  all[key] = pool[Math.floor(Math.random() * pool.length)];
-  store.set(APP + ".stickers", all);
-  return { emoji: all[key], isNew: true };
-}
+const doneDays = () => store.get(APP + ".done", {});
 const dayKey = () => "day:" + fmt(date);
-const dayDone = () => !!stickers()[dayKey()];
+const dayDone = () => !!doneDays()[dayKey()] || !!store.get(APP + ".stickers", {})[dayKey()]; // stare naklejki: tylko znaczek ukończonego dnia
+// Dzień ukończony: zapamiętujemy znaczek i dostajemy ubranko (wydra od razu je zakłada).
+function finishDay() {
+  const d = doneDays();
+  d[dayKey()] = true;
+  store.set(APP + ".done", d);
+  return Avatar.award(APP, date, { wear: true });
+}
 const heard = () => store.get(APP + ".heard", {})[fmt(date)] || [];
 function markHeard(code) {
   const all = store.get(APP + ".heard", {}), k = fmt(date);
@@ -227,9 +229,11 @@ function markHeard(code) {
   const dot = view.querySelector(`.step[data-code="${code}"]`);
   if (dot && !dot.querySelector(".check")) dot.insertAdjacentHTML("beforeend", '<span class="check">✓</span>');
   if (!dayDone() && getLangs(APP).every(l => all[k].includes(l.code))) {
-    const s = awardSticker(dayKey());
+    const r = finishDay();
     updateDate();
-    toast(`Brawo! Nowa naklejka <span>${pic(s.emoji)}</span>`);
+    toast(r.gained && r.piece ? `Brawo! Nowe ubranko <span class="av-th">${Avatar.pieceThumb(APP, r.piece)}</span>` : "Brawo! Na dziś gotowe ✓");
+    Avatar.fit(document.body);
+    if (r.gained) confetti(.5);
   }
 }
 function toast(html) {
@@ -247,6 +251,7 @@ function updateDate() {
 function setView(html) {
   stopSpeech();
   document.querySelectorAll(".toast").forEach(t => t.remove());
+  document.getElementById("hbear").innerHTML = avatarSmall();
   view.innerHTML = (hasSpeech ? "" : '<div class="nospeech">Ta przeglądarka nie umie mówić. Spróbuj w Chrome lub Safari.</div>') + html;
   updateDate();
   window.scrollTo(0, 0);
@@ -256,10 +261,10 @@ function settings() {
   setView("");
   renderLangSettings(view, APP, () => { step = 0; home(); });
 }
-const albumButton = () => `<button type="button" class="secondary albumbtn" id="album">🏆 Moje naklejki (${Object.keys(stickers()).length})</button>`;
+const albumButton = () => `<button type="button" class="secondary albumbtn" id="album"><span class="abtn-av">${avatarHead()}</span>Moja wydra</button>`;
 function bindAlbum() {
   const b = view.querySelector("#album");
-  if (b) b.onclick = showAlbum;
+  if (b) b.onclick = showWardrobe;
 }
 
 // ---------- dzień powszedni ----------
@@ -269,10 +274,10 @@ function showDay() {
   const done = heard();
   const dots = langs.map((l, i) => `<button type="button" class="step" data-code="${l.code}" data-step="${i}" aria-label="${l.name}" ${i === step ? 'aria-current="step"' : ""}>${l.flag}${done.includes(l.code) ? '<span class="check">✓</span>' : ""}</button>`).join("")
     + `<button type="button" class="step" data-step="${langs.length}" aria-label="Pamiętasz?" ${step === langs.length ? 'aria-current="step"' : ""}>🧠</button>`
-    + '<button type="button" class="step trophy" aria-label="Moje naklejki">🏆</button>';
+    + `<button type="button" class="step trophy" aria-label="Moja wydra"><span class="abtn-av">${avatarHead()}</span></button>`;
   setView(`<nav class="steps" aria-label="Zadania na dziś">${dots}</nav><div id="task"></div>`);
   view.querySelectorAll(".step[data-step]").forEach(b => b.onclick = () => goStep(+b.dataset.step));
-  view.querySelector(".trophy").onclick = showAlbum;
+  view.querySelector(".trophy").onclick = showWardrobe;
   const task = view.querySelector("#task");
 
   if (step < langs.length) {
@@ -339,14 +344,17 @@ function showReview(task, i = 0) {
 }
 function showDayEnd(task) {
   const langs = getLangs(APP), missing = langs.findIndex(l => !heard().includes(l.code));
-  const sticker = stickers()[dayKey()];
+  const piece = Avatar.dayPiece(APP, date), done = dayDone();
+  const line = "Posłuchaj słówka, a dostaniesz nowe ubranko dla wydry!";
   task.innerHTML = `<section class="box">
-    ${sticker
-      ? `${mascot()}<h1 class="title">Brawo! Na dziś gotowe ✓</h1><div class="newsticker">${pic(sticker)}</div>`
-      : `<div class="hero">${mascot()}</div><h1 class="title">Posłuchaj słówka, a dostaniesz naklejkę!</h1>
+    ${done
+      ? `<div class="hero">${mascot("mascot big")}</div><h1 class="title">Brawo! Na dziś gotowe ✓</h1>
+         ${piece ? `<div class="newpiece"><span class="av-th">${Avatar.pieceThumb(APP, piece)}</span><b>${piece.name}</b>${sayBtn(piece.name, "pl-PL", { cls: "pl", label: "Posłuchaj nazwy" })}</div>` : ""}`
+      : `<div class="hero">${mascot()}</div><h1 class="title">${line}</h1>
          <button type="button" class="primary" id="listen">Posłuchaj ➜</button>`}
     ${albumButton()}
   </section>`;
+  Avatar.fit(task);
   const b = task.querySelector("#listen");
   if (b) b.onclick = () => goStep(Math.max(0, missing));
   bindAlbum();
@@ -390,8 +398,9 @@ function choice(el, { lang, target, mode, instruction, nextLabel, onNext, pool, 
 }
 
 // ---------- niedziela ----------
+const quizzes = () => store.get(APP + ".quizzes", {});
 function showSunday() {
-  const { week } = info(date), langs = getLangs(APP), all = stickers();
+  const { week } = info(date), langs = getLangs(APP), all = quizzes();
   const title = "Niedziela, czas na zabawę! Wybierz flagę.";
   setView(`<section class="box">
     <div class="hero">${mascot()}</div>
@@ -405,7 +414,7 @@ function showSunday() {
   bindAlbum();
 }
 function startQuiz(lang) {
-  const { week } = info(date), pool = weekWords(lang, week);
+  const { week } = info(date), pool = weekWords(lang, week), qdate = date;
   const words = shuffle(pool); // tylko 6 słówek z tego tygodnia
   const modes = shuffle(words.map((_, i) => i % 2 ? "sentence" : "word"));
   let i = 0, firstTry = 0;
@@ -421,12 +430,16 @@ function startQuiz(lang) {
   }
   function finish() {
     const stars = firstTry >= 5 ? 3 : firstTry >= 3 ? 2 : 1;
-    const s = awardSticker(`quiz:${week}:${lang.code}`);
+    const qd = quizzes();
+    qd[`quiz:${week}:${lang.code}`] = stars;
+    store.set(APP + ".quizzes", qd);
+    const r = Avatar.award(APP, qdate);
+    const star = Avatar.got(APP, week).includes(6);
     setView(`<section class="box">
       ${mascot()}<div class="stars" role="img" aria-label="Gwiazdki: ${stars} z 3">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div>
       <h1 class="title">Wspaniale!</h1>
-      <p class="hint">${s.isNew ? "Nowa naklejka:" : "Twoja naklejka za ten quiz:"}</p>
-      <div class="newsticker">${pic(s.emoji)}</div>
+      ${star ? `<p class="hint">${r.gained ? "Nowa złota gwiazdka!" : "Twoja złota gwiazdka za ten tydzień"}</p>
+      <div class="newpiece"><span class="av-th">${Avatar.pieceThumb(APP, Avatar.pieceAt(APP, week, 6))}</span><b>Złota gwiazdka</b></div>` : ""}
       <button type="button" class="primary" id="back">Dalej ➜</button>
       ${albumButton()}
     </section>`);
@@ -438,17 +451,12 @@ function startQuiz(lang) {
   question();
 }
 
-// ---------- album ----------
-function showAlbum() {
-  const list = Object.values(stickers());
-  const slots = Math.max(12, Math.ceil((list.length + 1) / 6) * 6);
-  setView(`<section class="box">
-    <h1 class="title">Moje naklejki: ${list.length}</h1>
-    <div class="album">${Array.from({ length: slots }, (_, i) => list[i] ? `<div class="slot">${pic(list[i])}</div>` : '<div class="slot empty"></div>').join("")}</div>
-    <button type="button" class="primary" id="back">⬅ Wróć</button>
-  </section>`);
-  view.querySelector("#back").onclick = home;
+// ---------- wydra i garderoba ----------
+function showWardrobe() {
+  setView("");
+  Avatar.mount(view, APP, { onBack: home, date });
 }
+document.getElementById("hbear").onclick = showWardrobe;
 
 initNav(n => { date = n ? addDays(date, n) : today(); step = 0; home(); }, settings);
 if (hasLangChoice(APP)) home(); else settings();

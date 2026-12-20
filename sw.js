@@ -1,5 +1,5 @@
 // Offline: najpierw pamięć podręczna. Po każdej zmianie plików podbij numer wersji.
-const CACHE = "slowko-v15";
+const CACHE = "slowko-v17";
 const FILES = [
   "./",
   "index.html",
@@ -7,12 +7,17 @@ const FILES = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "shared/base.css",
+  "shared/avatar.css",
   "shared/core.js",
   "shared/illus.js",
+  "shared/avatar.js",
   "maluch/",
   "maluch/index.html",
   "maluch/words-de.js",
   "maluch/words-en.js",
+  "maluch/outfits-1.js",
+  "maluch/outfits-2.js",
+  "maluch/outfits-3.js",
   "junior/",
   "junior/index.html",
   "junior/words-de.js",
@@ -23,7 +28,10 @@ const FILES = [
   "junior/nordic-art-2.js",
   "junior/slavic-art.js",
   "junior/manga-art.js",
-  "junior/rewards.js"
+  "junior/rewards.js",
+  "junior/outfits-1.js",
+  "junior/outfits-2.js",
+  "junior/outfits-3.js"
 ];
 
 self.addEventListener("install", event => {

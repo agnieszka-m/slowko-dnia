@@ -21,6 +21,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/avatar.css">
 <style>
   :root {
     color-scheme: dark;
@@ -82,13 +83,16 @@
     --badge-bg: #f3dfae; --badge-ink: #4a3004; --badge-line: #a07420;
     --right-bg: #d9e4d3; --wrong-bg: #f1d3c9;
   }
-  .top { grid-template-columns: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "home date gift theme gear" "nav nav nav nav nav"; column-gap: var(--s2); }
+  .top { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "home date theme gear" "gift nav nav man"; column-gap: var(--s2); }
+  .top .man svg { width: 30px; height: 30px; display: block; overflow: hidden; }
+  .top .man { padding: 0 var(--s1); }
+  .top .man { grid-area: man; }
   .top .theme { grid-area: theme; }
   .top .gift { grid-area: gift; }
   .top > .hbtn { padding: 0 var(--s2); }
   .top .date { font-size: 15px; line-height: 1.25; }
   @media (min-width: 720px) {
-    .top { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "home date nav gift theme gear"; column-gap: var(--s3); }
+    .top { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto; grid-template-areas: "home date nav gift man theme gear"; column-gap: var(--s3); }
     .top > .hbtn { padding: 0 var(--s3); }
     .top .date { font-size: 16px; }
   }
@@ -270,6 +274,8 @@
   .rw.big .rwt { font-size: 20px; }
   .rwsub { color: var(--muted); font-size: 14px; margin-top: var(--s1); }
   .rwbtns { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .rwbody .av-card { margin-top: var(--s2); }
+  .rwbody .av-card-txt b { font-size: 15px; }
   .rw .x { flex: none; width: 44px; min-width: 44px; padding: 0; min-height: 44px; }
 
   /* aktywne tło */
@@ -349,6 +355,7 @@
     <a class="hbtn home" href="../index.html" aria-label="Strona startowa">🏠</a>
     <div class="date" id="date"></div>
     <button type="button" class="hbtn gift" id="gift" aria-label="Kolekcja teł">🎁</button>
+    <button type="button" class="hbtn man" id="man" aria-label="Mój ludzik" title="Mój ludzik"></button>
     <button type="button" class="hbtn theme" id="theme" aria-label="Przełącz motyw jasny/ciemny"></button>
     <button type="button" class="hbtn gear" id="settings" aria-label="Wybór języków">⚙️</button>
     <nav class="daynav" aria-label="Wybór dnia">
@@ -361,6 +368,10 @@
 </div>
 
 <script src="../shared/core.js"></script>
+<script src="../shared/avatar.js"></script>
+<script src="outfits-1.js"></script>
+<script src="outfits-2.js"></script>
+<script src="outfits-3.js"></script>
 <script src="words-de.js"></script>
 <script src="words-en.js"></script>
 <script src="checkerdata.js"></script>
@@ -392,6 +403,7 @@ const knownPill = () => `<span class="known">🧠 Słówka, które znasz: <b>${k
 
 function setView(html) {
   stopSpeech();
+  document.getElementById("man").innerHTML = Avatar.avatarNow(APP, { decor: true, star: false, view: "64 16 72 66" });
   view.innerHTML = (hasSpeech ? "" : '<div class="nospeech">Ta przeglądarka nie obsługuje głosu. Spróbuj w Chrome lub Safari.</div>') + html;
   document.getElementById("date").textContent = polishDate(date);
   window.scrollTo(0, 0);
@@ -437,6 +449,10 @@ function showCollection() {
   setView("");
   Rewards.render(view, home);
 }
+function showAvatar() {
+  setView("");
+  Avatar.mount(view, APP, { onBack: home, date });
+}
 function showDay() {
   const langs = getLangs(APP), { week, dow } = info(date), thisDate = date;
   setView(`<div class="summary"><p>Dzień ${dow + 1} z 6 · w niedzielę quiz</p>${knownPill()}</div>
@@ -464,13 +480,11 @@ function showDay() {
       let msg = "Zapisano ✓ Zobaczysz je w niedzielę.";
       if (!Rewards.sentenceOk(text)) msg += " Napisz co najmniej 2 słowa, żeby zdobyć element tła.";
       else {
-        const res = Rewards.award(thisDate, dow);
-        if (res.status === "have") msg += " Ten element już masz ✓";
-        else if (res.status === "new") {
-          msg += " 🎁 Nowy element tła!";
-          bindProgress(thisDate);
-          Rewards.celebrate(res, () => bindProgress(thisDate));
-        }
+        const res = Rewards.award(thisDate, dow), av = Avatar.award(APP, thisDate);
+        if (res.status === "have" && !av.gained) msg += " Ten element już masz ✓";
+        if (res.status === "new") { msg += " 🎁 Nowy element tła!"; bindProgress(thisDate); }
+        if (av.gained) msg += av.bonus ? " ⭐ Złota gwiazdka!" : " 👗 Nowy element stroju!";
+        if (res.status === "new" || av.gained) Rewards.celebrate(res, () => bindProgress(thisDate), av);
       }
       status.textContent = msg;
     };
@@ -697,8 +711,8 @@ function runQuiz(lang, week) {
     view.querySelector("#back").onclick = showSunday;
     view.querySelector("#again").onclick = () => runQuiz(lang, week);
     confetti(ratio);
-    const rw = Rewards.award(qdate, 6);
-    if (rw.status === "new") Rewards.celebrate(rw);
+    const rw = Rewards.award(qdate, 6), av = Avatar.award(APP, qdate);
+    if (rw.status === "new" || av.gained) Rewards.celebrate(rw, null, av);
   }
   show();
 }
@@ -716,6 +730,7 @@ document.getElementById("theme").onclick = () =>
   applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light", true);
 
 document.getElementById("gift").onclick = showCollection;
+document.getElementById("man").onclick = showAvatar;
 Rewards.applyBackground();
 initNav(n => { date = n ? addDays(date, n) : today(); home(); }, settings);
 if (hasLangChoice(APP)) home(); else settings();

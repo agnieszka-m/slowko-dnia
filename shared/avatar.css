@@ -1,0 +1,95 @@
+/* Słówko dnia – ludzik i garderoba (shared/avatar.js). Kolory z zmiennych aplikacji, z rozsądnymi zapasowymi. */
+.av-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.av-star { transform-box: fill-box; transform-origin: center; animation: av-twinkle 3.2s ease-in-out infinite; }
+@keyframes av-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(6deg); } }
+
+/* ----- ramka z ludzikiem ----- */
+.av-frame {
+  --avA: #faf6ec; --avB: #e9dfc7; --avL: var(--line, #4a3b32);
+  position: relative; width: min(100%, 280px); aspect-ratio: 200 / 260; margin: 0 auto;
+  background: radial-gradient(ellipse 80% 60% at 50% 38%, var(--avA), var(--avB)); border: 2px solid var(--avL); border-radius: 28px;
+  box-shadow: var(--shadow, 0 3px 0 rgba(0,0,0,.2)); padding: 6px 4px 0; overflow: hidden;
+}
+.av-frame::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 3%; height: 5%; border-radius: 50%; background: rgba(60,45,30,.12); }
+.av-frame .av-svg { position: relative; z-index: 1; }
+.av-frame[data-app="junior"] { --avA: #4a5886; --avB: #2e3758; border-radius: 6px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+html[data-theme="light"] .av-frame[data-app="junior"] { --avA: #fbf7ee; --avB: #e6dbc0; --avL: #b3a47f; box-shadow: 0 4px 0 rgba(120,100,60,.22); }
+.av-frame[data-app="junior"] .av-svg { filter: drop-shadow(0 0 1.2px rgba(214,236,238,.55)); }
+html[data-theme="light"] .av-frame[data-app="junior"] .av-svg { filter: none; }
+
+/* ----- ekran postaci ----- */
+.av-screen { max-width: 760px; margin: 0 auto; }
+.av-top { display: flex; align-items: center; gap: var(--s3, 12px); flex-wrap: wrap; margin-bottom: var(--s4, 16px); }
+.av-top .av-title { margin: 0; }
+.av-stage { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: var(--s5, 24px); align-items: center; margin-bottom: var(--s5, 24px); }
+.av-side { display: flex; flex-direction: column; gap: var(--s3, 12px); align-items: flex-start; }
+.av-hint { color: var(--muted); font-size: 16px; }
+.av-stars { font-weight: 700; }
+.av-sec { font-size: 20px; margin: var(--s5, 24px) 0 var(--s3, 12px); }
+.av-note { color: var(--muted); font-size: 15px; margin-top: var(--s4, 16px); }
+@media (max-width: 560px) {
+  .av-stage { grid-template-columns: 1fr; }
+  .av-side { align-items: stretch; }
+  .av-side .av-hint { text-align: center; }
+  .av-side button:not(.say) { width: 100%; }
+  .av-frame { width: min(78%, 280px); }
+}
+
+/* ----- garderoba ----- */
+.av-group { margin-bottom: var(--s5, 24px); }
+.av-gh { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3, 12px); font-size: 18px; margin-bottom: var(--s2, 8px); }
+.av-gh small { color: var(--muted); font-size: 14px; font-weight: 400; }
+.av-gh small b { color: var(--ink); font-size: 16px; }
+.av-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s2, 8px); }
+.av-grid li { display: flex; }
+.av-pc {
+  position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  min-height: 112px; padding: 8px 4px 6px; border: 2px solid var(--line, #4a3b32); border-radius: 12px;
+  background: var(--surface2, var(--surface)); color: var(--ink); text-align: center; font-size: 13px; line-height: 1.2;
+}
+button.av-pc { cursor: pointer; }
+button.av-pc:active { transform: translateY(2px); }
+.av-pc.on { border-color: var(--accent, var(--cocoa)); box-shadow: 0 0 0 3px var(--accent, var(--sage)); }
+.av-on { position: absolute; top: -8px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent, var(--sage)); color: var(--onaccent, var(--ink));
+  font-size: 13px; line-height: 20px; font-weight: 800; border: 2px solid var(--line, #4a3b32); }
+.av-th { position: relative; display: block; width: 58px; height: 58px; flex: none; }
+.av-th-svg { display: block; width: 100%; height: 100%; }
+.av-pc.locked { border-style: dashed; background: transparent; opacity: .85; }
+.av-pc.locked .av-th-svg { filter: brightness(0); opacity: .14; }
+.av-pc.locked .av-th b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--muted); }
+.av-pc.star:not(.locked) { border-color: #c9a22e; }
+.av-nm { overflow-wrap: anywhere; }
+.av-set { margin-top: var(--s3, 12px); }
+
+/* ----- karta nagrody (nowy element + ludzik w nim) ----- */
+.av-card { display: flex; align-items: center; gap: var(--s3, 12px); }
+.av-card-fig { flex: none; width: 70px; aspect-ratio: 200 / 260; }
+.av-card-txt { display: flex; align-items: center; gap: var(--s2, 8px); min-width: 0; }
+.av-card-th { width: 40px; height: 40px; }
+.av-card.big .av-card-fig { width: min(46vw, 190px); }
+.av-card.big .av-card-th { width: 72px; height: 72px; }
+
+/* ----- Maluch: duże cele dotykowe ----- */
+.av-kid .av-pc { min-height: 132px; padding: 10px 6px; font-size: 15px; font-weight: 800; border-radius: 24px; box-shadow: var(--shadow); }
+.av-kid .av-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s3, 12px); }
+.av-kid .av-th { width: 76px; height: 76px; }
+.av-kid .av-gh { font-size: 26px; font-weight: 900; }
+.av-kid .av-gh small b { font-size: 24px; }
+.av-kid .av-hint { font-size: 22px; font-weight: 800; color: var(--cocoa); }
+.av-kid .av-side { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
+.av-kid .av-side .av-hint { flex: 1 1 50%; text-align: left; }
+.av-kid .av-side button.secondary, .av-kid .av-set { margin: 0; max-width: none; width: 100%; min-height: 80px; }
+.av-kid .av-set { margin-top: var(--s3, 12px); }
+.av-kid .av-sec { font-size: 28px; font-weight: 900; }
+.av-kid .av-note { font-size: 18px; text-align: center; }
+.av-kid .av-top .av-back { margin: 0; width: 80px; min-width: 80px; min-height: 80px; font-size: 30px; padding: 0; }
+.av-kid .av-title { font-size: 30px; font-weight: 900; margin-right: auto; }
+.av-kid .av-top { flex-wrap: nowrap; }
+.av-kid .av-on { width: 30px; height: 30px; font-size: 18px; line-height: 26px; }
+.av-kid .av-stars { font-size: 28px; }
+@media (max-width: 560px) {
+  .av-kid .av-side .av-hint { text-align: left; flex-basis: 50%; }
+  .av-kid .av-side button.secondary { flex-basis: 100%; }
+  .av-kid .av-frame { width: min(70%, 260px); }
+}
+.av-head-btn { display: block; padding: 0; border: 0; background: none; width: 100%; height: 100%; }
